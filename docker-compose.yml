@@ -1,0 +1,54 @@
+services:
+
+  postgresdb:
+    image: postgres:16.3
+    networks:
+      - chequemgmt
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=kkpass123
+      - POSTGRES_USER=username
+      - POSTGRES_DB=mydb
+
+  app-backend:
+    image: username/chequemgmt-backend-springboot:v1
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    networks:
+      - chequemgmt
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    depends_on:
+      - postgresdb
+
+  app-frontend:
+    image: username/chequemgmt-frontend-flask:v1
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    networks:
+      - chequemgmt
+    ports:
+      - "5001:5000"
+    environment:
+      - BACKEND_URL=http://app-backend:8080/cheques
+    depends_on:
+      - app-backend
+
+  mockDataInitiator:
+    image: username/chequemgmt-mock-generator:v1
+    build:
+      context: ./initMockData
+      dockerfile: Dockerfile
+    networks:
+      - chequemgmt
+    depends_on:
+      - app-backend
+
+networks:
+  chequemgmt:

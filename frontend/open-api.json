@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Cheque Management API",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local server"
+    }
+  ],
+  "paths": {
+    "/welcome": {
+      "get": {
+        "tags": ["cheque-controller"],
+        "summary": "Welcome message with the instance name",
+        "operationId": "welcome",
+        "responses": {
+          "200": {
+            "description": "Welcome message",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cheques/list": {
+      "get": {
+        "tags": ["cheque-controller"],
+        "summary": "Get all cheque records",
+        "operationId": "listAllChequeDetails",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChequeRecord"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cheques/add": {
+      "post": {
+        "tags": ["cheque-controller"],
+        "summary": "Add cheque record",
+        "operationId": "addChequeDetails",
+        "parameters": [
+          {
+            "name": "chequeNo",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approvalGranted",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cheque details added successfully",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cheques/remove": {
+      "post": {
+        "tags": ["cheque-controller"],
+        "summary": "Clear the cheque record for chequeNo",
+        "operationId": "clearChequeFromQueue",
+        "parameters": [
+          {
+            "name": "chequeNo",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cheque record cleared, or a message that no such cheque exists",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChequeRecord": {
+        "type": "object",
+        "properties": {
+          "chequeNo": { "type": "string" },
+          "approvalStatus": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
